@@ -47,9 +47,14 @@ def main() -> None:
     problems = validate(line)
     if problems:
         raise SystemExit("invalid entry: " + "; ".join(problems))
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+    folder = os.path.dirname(OUTPUT_PATH) or "."
+    os.makedirs(folder, exist_ok=True)
+    tmp_path = OUTPUT_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
         f.write(line)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp_path, OUTPUT_PATH)
     print(f"wrote {len(line)} chars to {OUTPUT_PATH}")
 
 
